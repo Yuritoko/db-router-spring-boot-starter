@@ -117,7 +117,7 @@ public class DataSourceAutoConfig implements EnvironmentAware {
 
     @Override
     public void setEnvironment(Environment environment) {
-        String prefix = "mini-db-router.jdbc.datasource.";
+        String prefix = "yurito-db-router.jdbc.datasource.";
 
         dbCount = Integer.parseInt(Objects.requireNonNull(environment.getProperty(prefix + "dbCount")));
         tbCount = Integer.parseInt(Objects.requireNonNull(environment.getProperty(prefix + "tbCount")));

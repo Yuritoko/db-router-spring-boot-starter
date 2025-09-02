@@ -11,7 +11,7 @@ import org.springframework.jdbc.datasource.lookup.AbstractRoutingDataSource;
  */
 public class DynamicDataSource extends AbstractRoutingDataSource {
 
-    @Value("${mini-db-router.jdbc.datasource.default}")
+    @Value("${yurito-db-router.jdbc.datasource.default}")
     private String defaultDataSource;
 
     @Override

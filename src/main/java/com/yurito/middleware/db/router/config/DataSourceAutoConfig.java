@@ -1,6 +1,7 @@
 package com.yurito.middleware.db.router.config;
 
 import com.yurito.middleware.db.router.DBRouterConfig;
+import com.yurito.middleware.db.router.DBRouterJoinPoint;
 import com.yurito.middleware.db.router.dynamic.DynamicDataSource;
 import com.yurito.middleware.db.router.strategy.IDBRouterStrategy;
 import com.yurito.middleware.db.router.strategy.impl.DBRouterStrategyHashCode;
@@ -8,6 +9,7 @@ import com.yurito.middleware.db.router.util.PropertyUtil;
 import com.yurito.middleware.db.router.util.StringUtils;
 import org.apache.ibatis.reflection.MetaObject;
 import org.apache.ibatis.reflection.SystemMetaObject;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
 import org.springframework.context.EnvironmentAware;
 import org.springframework.context.annotation.Bean;
@@ -94,6 +96,12 @@ public class DataSourceAutoConfig implements EnvironmentAware {
         dynamicDataSource.setDefaultTargetDataSource(createDataSource(defaultDataSourceConfig));
 
         return dynamicDataSource;
+    }
+
+    @Bean(name = "db-router-point")
+    @ConditionalOnMissingBean
+    public DBRouterJoinPoint point(DBRouterConfig dbRouterConfig, IDBRouterStrategy dbRouterStrategy) {
+        return new DBRouterJoinPoint(dbRouterConfig, dbRouterStrategy);
     }
 
     @Bean

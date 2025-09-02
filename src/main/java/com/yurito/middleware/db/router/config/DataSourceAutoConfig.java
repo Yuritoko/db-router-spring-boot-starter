@@ -2,6 +2,8 @@ package com.yurito.middleware.db.router.config;
 
 import com.yurito.middleware.db.router.DBRouterConfig;
 import com.yurito.middleware.db.router.dynamic.DynamicDataSource;
+import com.yurito.middleware.db.router.strategy.IDBRouterStrategy;
+import com.yurito.middleware.db.router.strategy.impl.DBRouterStrategyHashCode;
 import com.yurito.middleware.db.router.util.PropertyUtil;
 import com.yurito.middleware.db.router.util.StringUtils;
 import org.apache.ibatis.reflection.MetaObject;
@@ -11,6 +13,8 @@ import org.springframework.context.EnvironmentAware;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import javax.sql.DataSource;
 import java.util.Collections;
@@ -66,6 +70,11 @@ public class DataSourceAutoConfig implements EnvironmentAware {
         return new DBRouterConfig(dbCount, tbCount, routerKey);
     }
 
+    @Bean
+    public IDBRouterStrategy dbRouterStrategy(DBRouterConfig dbRouterConfig) {
+        return new DBRouterStrategyHashCode(dbRouterConfig);
+    }
+
     @Bean("mysqlDataSource")
     public DataSource createDataSource() {
         // 创建数据源
@@ -87,6 +96,16 @@ public class DataSourceAutoConfig implements EnvironmentAware {
         return dynamicDataSource;
     }
 
+    @Bean
+    public TransactionTemplate transactionTemplate(DataSource mysqlDataSource) {
+        DataSourceTransactionManager dataSourceTransactionManager = new DataSourceTransactionManager();
+        dataSourceTransactionManager.setDataSource(mysqlDataSource);
+
+        TransactionTemplate transactionTemplate = new TransactionTemplate();
+        transactionTemplate.setTransactionManager(dataSourceTransactionManager);
+        transactionTemplate.setPropagationBehaviorName("PROPAGATION_REQUIRED");
+        return transactionTemplate;
+    }
 
     @Override
     public void setEnvironment(Environment environment) {
